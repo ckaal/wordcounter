@@ -3,22 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>APA Word Counter</title>
+    <title>APA and Chicago Word Counter</title>
     <link rel="stylesheet" href="styles.css" />
     <script src="script.js" defer></script>
   </head>
   <body>
     <main class="page-shell">
       <section class="hero-card">
-        <p class="eyebrow">Paste. Count. Trim citations.</p>
-        <h1>Word counter for APA-style writing</h1>
+        <p class="eyebrow">Paste. Count. Review. Navigate.</p>
+        <h1>Word counter for academic writing</h1>
         <p class="intro">
-          Paste any text below to see the live word count, character count, and
-          detected citation count. If you turn the citation filter on, the
-          counts ignore bracketed author-year citations such as
-          <span>(Smith, 2026)</span> and narrative citations such as
-          <span>Salla (2016)</span>. You can also review every exclusion from
-          the side panel and override individual items one by one.
+          Paste text to track words, characters, citation density, and detected
+          sections. APA-style citations such as <span>(Smith, 2026)</span>,
+          narrative citations such as <span>Salla (2016)</span>, and optional
+          Chicago-style footnote notes can all be reviewed and filtered with
+          manual overrides.
         </p>
       </section>
 
@@ -35,19 +34,27 @@
         </article>
 
         <article class="stat-card accent-card">
-          <p class="stat-label">Citations detected</p>
+          <p class="stat-label">Citations Detected</p>
           <p class="stat-value" id="citation-count">0</p>
-          <p class="stat-note" id="citation-count-note">Definite APA-style matches</p>
+          <p class="stat-note" id="citation-count-note">
+            APA or Chicago-style matches
+          </p>
         </article>
       </section>
 
       <section class="workspace-card">
         <div class="toolbar">
           <div class="toggle-group">
-            <label class="toggle" for="exclude-citations">
-              <input id="exclude-citations" type="checkbox" checked />
+            <label class="toggle" for="exclude-apa">
+              <input id="exclude-apa" type="checkbox" checked />
               <span class="toggle-track" aria-hidden="true"></span>
               <span class="toggle-label">Exclude APA-style citations</span>
+            </label>
+
+            <label class="toggle" for="exclude-chicago">
+              <input id="exclude-chicago" type="checkbox" />
+              <span class="toggle-track" aria-hidden="true"></span>
+              <span class="toggle-label">Exclude Chicago footnotes</span>
             </label>
 
             <label class="toggle" for="exclude-year-only">
@@ -55,11 +62,22 @@
               <span class="toggle-track" aria-hidden="true"></span>
               <span class="toggle-label">Exclude brackets with just a year</span>
             </label>
+
+            <label class="toggle" for="highlight-exclusions">
+              <input id="highlight-exclusions" type="checkbox" />
+              <span class="toggle-track" aria-hidden="true"></span>
+              <span class="toggle-label">Highlight exclusions in red</span>
+            </label>
           </div>
 
-          <button id="clear-text" class="ghost-button" type="button">
-            Clear text
-          </button>
+          <div class="toolbar-actions">
+            <button id="contents-toggle" class="ghost-button" type="button" disabled>
+              Contents page
+            </button>
+            <button id="clear-text" class="ghost-button" type="button">
+              Clear text
+            </button>
+          </div>
         </div>
 
         <div class="workspace-layout">
@@ -67,33 +85,33 @@
             <label class="input-label" for="source-text">Your text</label>
             <textarea
               id="source-text"
-              placeholder="Paste your writing here. Example: Recent findings suggest the effect is meaningful (Smith, 2026; Jones & Patel, 2024, p. 18), even when sample sizes are modest (n = 42). Salla (2016) also found a similar effect."
+              placeholder="Paste your writing here. Example: Recent findings suggest the effect is meaningful (Smith, 2026; Jones & Patel, 2024, p. 18), even when sample sizes are modest (n = 42). Salla (2016) also found a similar effect. 1. John Smith, The Research Book (London: Academic Press, 2020), 44."
               spellcheck="true"
             ></textarea>
 
             <p class="helper-text">
-              The citation rules stay intentionally strict. Strong APA matches
-              are handled automatically, year-only brackets can be toggled on
-              separately, and anything more ambiguous is surfaced in the side
-              panel as a suggestion instead of being removed by default.
+              Strong APA matches, optional Chicago note lines, and year-only
+              brackets are handled separately. Ambiguous year-containing text is
+              surfaced as a suggestion so you can decide whether it belongs in
+              the assignment count.
             </p>
           </div>
 
           <aside class="review-panel" aria-label="Exclusions manager">
             <div class="review-header">
               <div>
-                <p class="preview-label">Exclusions manager</p>
-                <h2>Review exclusions side by side</h2>
+                <p class="preview-label">Exclusions Manager</p>
+                <h2>Review what is being removed</h2>
               </div>
               <p class="review-summary" id="review-summary">
-                No exclusions yet.
+                No exclusions found yet.
               </p>
             </div>
 
             <section class="review-section">
               <div class="review-section-head">
                 <div>
-                  <p class="section-title">Detected exclusions</p>
+                  <p class="section-title">Detected Exclusions</p>
                   <p class="section-summary" id="detected-summary">
                     No definite exclusions detected yet.
                   </p>
@@ -105,7 +123,7 @@
             <section class="review-section">
               <div class="review-section-head">
                 <div>
-                  <p class="section-title">Suggested exclusions</p>
+                  <p class="section-title">Suggested Exclusions</p>
                   <p class="section-summary" id="suggested-summary">
                     Nothing suggested yet.
                   </p>
@@ -120,19 +138,164 @@
       <section class="preview-card">
         <div class="preview-header">
           <div>
-            <p class="preview-label">Counted text preview</p>
-            <h2>What the counter is using right now</h2>
+            <p class="preview-label">Live Preview</p>
+            <h2>See what is affecting the count</h2>
           </div>
           <p class="preview-mode" id="count-mode">Counting everything pasted.</p>
         </div>
 
-        <div class="preview-output" id="counted-preview">
+        <div class="preview-output is-empty" id="counted-preview">
           Paste some text to see the live preview.
         </div>
 
         <p class="preview-summary" id="citation-summary">
           No citations detected yet.
         </p>
+      </section>
+
+      <section class="sections-card">
+        <div class="sections-header">
+          <div>
+            <p class="preview-label">Detected Sections</p>
+            <h2>Heading detection and section controls</h2>
+          </div>
+
+          <div class="threshold-control">
+            <label class="threshold-label" for="heading-threshold">
+              Heading confidence threshold
+            </label>
+            <div class="threshold-row">
+              <input
+                id="heading-threshold"
+                type="range"
+                min="35"
+                max="85"
+                value="58"
+                step="1"
+              />
+              <span class="threshold-value" id="heading-threshold-value">58</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="sections-summary" id="sections-summary">
+          Paste some text to detect headings.
+        </p>
+
+        <div class="sections-layout">
+          <div class="sections-column">
+            <section class="review-section">
+              <div class="review-section-head">
+                <div>
+                  <p class="section-title">Detected Headings</p>
+                  <p class="section-summary" id="detected-headings-summary">
+                    No headings detected yet.
+                  </p>
+                </div>
+              </div>
+              <ul class="section-list" id="detected-headings-list"></ul>
+            </section>
+          </div>
+
+          <div class="sections-column">
+            <section class="review-section">
+              <div class="review-section-head">
+                <div>
+                  <p class="section-title">Heading Suggestions</p>
+                  <p class="section-summary" id="suggested-headings-summary">
+                    No heading suggestions yet.
+                  </p>
+                </div>
+              </div>
+              <ul class="section-list" id="suggested-headings-list"></ul>
+            </section>
+
+            <section class="review-section warning-section" id="missing-sections-card" hidden>
+              <div class="review-section-head">
+                <div>
+                  <p class="section-title">Possible Gaps</p>
+                  <p class="section-summary">
+                    Sections that may be missing for the detected assignment
+                    structure.
+                  </p>
+                </div>
+              </div>
+              <ul class="warning-list" id="missing-sections-list"></ul>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <section class="contents-card" id="contents-card" hidden>
+        <div class="contents-header">
+          <div>
+            <p class="preview-label">Contents Page</p>
+            <h2>Jump through the detected structure</h2>
+          </div>
+          <p class="contents-summary" id="contents-summary">
+            No sections detected yet.
+          </p>
+        </div>
+
+        <div class="contents-layout">
+          <div class="contents-column">
+            <ul class="contents-list" id="contents-list"></ul>
+          </div>
+
+          <div class="contents-detail">
+            <p class="contents-detail-empty" id="contents-detail-empty">
+              Open the contents page and choose a section to see its specific
+              word count and reference density.
+            </p>
+
+            <div class="contents-detail-body" id="contents-detail-body" hidden>
+              <div class="contents-detail-header">
+                <div>
+                  <p class="section-title" id="contents-detail-category">
+                    Other
+                  </p>
+                  <h3 id="contents-detail-title">Section title</h3>
+                </div>
+                <span class="status-pill is-included" id="contents-detail-status">
+                  Included
+                </span>
+              </div>
+
+              <div class="contents-detail-stats">
+                <article class="mini-stat">
+                  <p class="mini-stat-label">Words</p>
+                  <p class="mini-stat-value" id="contents-detail-words">0</p>
+                </article>
+
+                <article class="mini-stat">
+                  <p class="mini-stat-label">References</p>
+                  <p class="mini-stat-value" id="contents-detail-citations">0</p>
+                </article>
+
+                <article class="mini-stat">
+                  <p class="mini-stat-label">Density</p>
+                  <p class="mini-stat-value" id="contents-detail-density">0.0</p>
+                  <p class="mini-stat-note">per 100 words</p>
+                </article>
+
+                <article class="mini-stat">
+                  <p class="mini-stat-label">Confidence</p>
+                  <p class="mini-stat-value" id="contents-detail-confidence">0%</p>
+                </article>
+              </div>
+
+              <p class="contents-detail-meta" id="contents-detail-meta">
+                Line 0 · Character 0
+              </p>
+
+              <p class="contents-detail-reasons" id="contents-detail-reasons">
+                Detection reasons will appear here.
+              </p>
+
+              <div class="contents-detail-preview" id="contents-detail-preview"></div>
+            </div>
+          </div>
+        </div>
       </section>
     </main>
   </body>
